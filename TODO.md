@@ -2,7 +2,7 @@
 # Design do Jogo
 
 * Definir o resultado visual almejada usando ferramentas como o Inkscape para desenhar cenas do jogo
-* Definir algumas "mesas" especiais, com desgine fora do tradicional? (apenas uma ideia)
+* Definir algumas "mesas" especiais, com designe fora do tradicional? (apenas uma ideia)
 
 # Implementar e testar física
 
@@ -15,6 +15,15 @@
 * Criar cenas de testes específicas para simular movimentos que se espera que o jogar faça no jogo final -- trabalho em progresso
 * Validar movimentos individuais e usar para testes de regressão conforme a física for sendo calibrada com os parâmetros ideias
 * Avaliar movimentos em comparação com movimento na vida real, exemplo, avaliar a forma como a força é transferida de uma bola para a outra
+
+# Ideias
+
+* Implementar suporte ao mobile
+ * Suporte a touch-events
+ * Rotacionar a mesa?
+ * Habilitar por padrão um modo de mira invertida para não precisar clicar em cima da bola e ter mais visibilidade -- ok
+ * Verificar se a resolução e a proporção do canvas ficam legais no mobile
+ * Implementar botão/funcionalidade para skipar até a bola ter parado (será útil para entender o que modificar para implementar o "sistema de mira") -- ok
 
 # Renderização
 

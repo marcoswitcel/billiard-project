@@ -39,6 +39,7 @@ export function drawImage(ctx, image, x, y, width, height) {
  * @param {number} y 
  * @param {number} radius
  * @param {string|null} color 
+ * @param {string|null} strokeStyle
  * @param {number?} lineWidth 
  */
 export function drawCircle(ctx, x, y, radius, color = null, strokeStyle = null, lineWidth = 0) {
@@ -99,8 +100,6 @@ export function drawPolygon(ctx, polygon, fillStyle = '#FFFFFF', strokeStyle = '
   }
   if (strokeStyle) {
     ctx.strokeStyle = strokeStyle;
-  }
-  if (strokeStyle) {
     ctx.stroke();
   }
   ctx.fill();
@@ -253,6 +252,23 @@ export function rotatePoint(origin, point, angle) {
   point.y = newY + origin.y;
 
   return point;
+}
+
+/**
+ * 
+ * @param {string} src 
+ * @returns {HTMLImageElement}
+ */
+export function imageAsset(src) {
+  const image = new Image();
+  image.src = src;
+
+  image.onerror = () => {
+    console.warn(`falha ou carregar resorce: '${src}', usando a 'default.svg'`);
+    image.src = './resource/image/default.svg';
+  }
+
+  return image;  
 }
 
 /**

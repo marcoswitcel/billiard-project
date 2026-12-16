@@ -27,9 +27,18 @@ export class PhysicsSolver {
   unit = 'm/s';
 
   /**
+   * @note Por hora estou considerando apenas colisão de entidades  com entidade, porém é necessário considerar
+   * colisões provenientes das constraints. O caso de uso que tenho em mente é fazer emitir sons quando colidir com as bordas
+   * da mesa.
+   * Usar uma função diferente ou usar essa mesma?
    * @type {((a: Entity, b: Entity) => void)|null}
    */
   reportCollision = null;
+  /**
+   * @note Não, ficou a coisa mais organizada do mundo mas funciona por hora...
+   * @type {import('./constraints.js').ConstraintReportHandler|null}
+   */
+  reportConstraintMovement = null;
   /**
    * @type {((a: Entity) => void)|null}
    */
@@ -136,7 +145,7 @@ export class PhysicsSolver {
    */
   applyConstraint() {
     for (const constraint of this.constraints) {
-      constraint.applyConstraint(this.entities)
+      constraint.applyConstraint(this.entities, this.reportConstraintMovement)
     }
   }
 

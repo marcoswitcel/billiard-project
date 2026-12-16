@@ -1,5 +1,6 @@
 import { CircleConstraint, LineSegmentConstraint, RectangleConstraint } from './constraints.js';
 import { squareShape } from './figures.js';
+import { appDefaults } from './game-context.js';
 import { Params } from './params.js';
 import { PhysicsSolver } from './physics-solver.js';
 import { Circle2, ImageShape, Polygon, Rectangle, Shape } from './shape.js';
@@ -17,6 +18,10 @@ export class Camera {
   size = vec2(100, 100);
   scale = 1;
 
+  /**
+   * @param {Vec2} position
+   * @param {Vec2} size
+   */
   constructor(position, size, scale = 1) {
     this.position = position;
     this.size = size;
@@ -30,7 +35,7 @@ export class Camera {
  * @param {PhysicsSolver} physicsSolver 
  * @param {Camera} camera
  * @param {RenderParams} renderParams
- * @param {(ctx: CanvasRenderingContext2D, physicsSolver: PhysicsSolver, camera: Camera, renderParams: RenderParams) => void | null} customDrawRoutine
+ * @param {((ctx: CanvasRenderingContext2D, physicsSolver: PhysicsSolver, camera: Camera, renderParams: RenderParams) => void) | null} customDrawRoutine
  * @param {Shape[]} visualElements
  */
 export function render(ctx, physicsSolver, camera, renderParams, customDrawRoutine = null, visualElements = []) {
@@ -41,8 +46,8 @@ export function render(ctx, physicsSolver, camera, renderParams, customDrawRouti
 
   const canvasCenter = vec2(ctx.canvas.width / 2, ctx.canvas.height / 2);
   
-  // const screenScale = ctx.canvas.width / 800; // @todo João, avaliar como definir isso melhor
-  const scale = camera.scale; // * screenScale;
+  const screenScale = ctx.canvas.width / appDefaults.width; 
+  const scale = camera.scale * screenScale;
   const lineWidth = 2 * scale;
 
   if (visualElements) for (const visualElement of visualElements) {
@@ -140,11 +145,10 @@ export function render(ctx, physicsSolver, camera, renderParams, customDrawRouti
   if (debugGridView) {
     const { width, height } = ctx.canvas;
     ctx.setLineDash([lineWidth * 2, lineWidth]);
-    // @todo João, quando o scale não é 1, acaba acontecendo erros de posicionamento das linhas.
-    // Isso provavelemente ocorre por causa do spacing não ser um número inteiro.
+    // @todo João, posicionando melhor as linhas, porém ainda apresentra problemas ao dar zoom...
     const spacing = 40 * scale;
-    const offsetY = spacing - (camera.position.y % spacing);
-    const offsetX = spacing - (camera.position.x % spacing);
+    const offsetY = spacing - ((camera.position.y * scale) % spacing);
+    const offsetX = spacing - ((camera.position.x * scale) % spacing);
     for (let i = 0; offsetY + i * spacing < height; i++)
     {
       const left = vec2(0, offsetY + i * spacing);
