@@ -95,18 +95,14 @@ export class SoundHandle {
         this.state = SoundHandleState.RELEASED;
     }
     /**
-     * @todo João, terminar de implementar uma forma de busca o nome e o resourceLocation
-     * @returns
+     * @returns retorna uma descrição do som e das propriedades
      */
     getDescription() {
-        return (this.audioElement.getAttribute('src') || '[Sem nome]') + ` - ${(this.currentTime / this.duration * 100).toFixed(2)}%`;
+        return (this.audioElement.getAttribute('src') || '[Sem nome]') + ` - ${(this.currentTime / this.duration * 100).toFixed(2)}% (vol. ${this.volume.toFixed(2)})`;
     }
 }
 export class SoundMixer {
     constructor(soundResourceManager) {
-        /**
-         * O volume varia entre 0 e 1
-         */
         this.globalVolume = 1;
         this.allSounds = new Set;
         if (soundResourceManager) {

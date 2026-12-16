@@ -1,10 +1,8 @@
-import { Color } from './color.js';
+import { appDefaults } from './game-context.js';
 import { GameScene, MenuScene } from './game-scene.js';
 import { Params } from './params.js';
-import { Rectangle } from './shape.js';
-import { Button, GUIGlobals, theGUIGlobals } from './ui.js';
-import { between, drawRect, drawText, isFullScreen } from './utils.js';
-import { vec2 } from './vec2.js';
+import { theGUIGlobals } from './ui.js';
+import { between, drawRect } from './utils.js';
 console.log('Olá mundo');
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d');
@@ -13,8 +11,8 @@ if (!(app instanceof HTMLDivElement))
     throw new Error('HTMLDivElement');
 if (!(ctx instanceof CanvasRenderingContext2D))
     throw new Error('CanvasRenderingContext2D');
-canvas.width = 800;
-canvas.height = 600;
+canvas.width = appDefaults.width;
+canvas.height = appDefaults.height;
 app.append(canvas);
 /**
  * @type {GameScene?}
@@ -58,20 +56,19 @@ requestAnimationFrame(function loop(timestamp) {
     }
     lastTimestamp = timestamp;
 });
-/**
- * @todo João, notei um @bug aqui, quando em fullscreen o cálculo da posição do click muda...
- * Avaliar e corrigir em todos locais apropriados
- */
 canvas.addEventListener('dblclick', event => {
-    canvas.requestFullscreen();
+    app.requestFullscreen();
 });
 window.addEventListener('resize', () => {
+    // @wip foi parcialmente adaptado para renderizar os elementos na nova resolução..
+    // falta terminar de ajustar elementos de texto da UI e a própria UI (botões)
     /* if (isFullScreen()) {
-      canvas.width = 800 * 2;
-      canvas.height = 600 * 2;
+      const proportion = 1.1;
+      canvas.width = appDefaults.width * proportion;
+      canvas.height = appDefaults.height * proportion;
     } else {
-      canvas.width = 800;
-      canvas.height = 600;
+      canvas.width = appDefaults.width;
+      canvas.height = appDefaults.height;
     } */
 });
 document.addEventListener('keydown', (event) => {

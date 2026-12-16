@@ -4,9 +4,15 @@ import { DemonstrationScene } from './demonstration-scene.js';
 import { Entity } from './entity.js';
 import { IN_MOVEMENT_THREASHOLD, PhysicsSolver } from './physics-solver.js';
 import { Camera, render, RenderParams } from './render.js';
-import { Rectangle } from './shape.js';
+import { Rectangle, Shape } from './shape.js';
 import { drawRect, drawCircle, between, drawLine } from './utils.js';
 import { vec2 } from './vec2.js';
+/**
+ *
+ * @param {number} start
+ * @param {number} now
+ * @returns
+ */
 const calculateForce = (start, now) => Math.min((now - start), 2000) / 1000;
 export class Scene04 extends DemonstrationScene {
     /**
@@ -19,9 +25,6 @@ export class Scene04 extends DemonstrationScene {
          * @type {number|null}
          */
         this.lastClick = null;
-        this.camera = null;
-        this.renderParams = null;
-        this.mouseCoords = null;
         this.ctx = ctx;
         this.ball = new Entity(vec2(265, 200), vec2(0, 0), new Circle(vec2(250, 200), 10, '#FFF'));
         this.camera = new Camera(vec2(350, 200), vec2(this.ctx.canvas.width, this.ctx.canvas.height), 1.25);
@@ -42,15 +45,13 @@ export class Scene04 extends DemonstrationScene {
         this.physicsSolver.constraints.push(new RectangleConstraint(vec2(350, 200), 400, 250, 0, 0.8));
         this.visualElements.push(new Rectangle(vec2(350, 200), vec2(400, 250), '#0F0'));
         this.renderParams.lightSource = vec2(350, 200);
-        /**
-         * @todo João, adicionar funcionalidade para detectar quando as bolas "pararam" de ser mover. Não
-         * sei bem como quero implementar isso, mas é necessário definir isso para saber se a "tacada" acertou ou não
-         * alguma bola.
-         */
         this.physicsSolver.reportCollision = (e1, e2) => {
             if (e1 === ball || e2 === ball) {
                 console.log('hitted');
             }
+        };
+        this.physicsSolver.reportStoped = (e) => {
+            console.log(`Entity stoped: ${e}`);
         };
         const shootForce = 350;
         document.addEventListener('keyup', event => {
@@ -112,6 +113,9 @@ export class Scene04 extends DemonstrationScene {
             this.camera.scale = between(this.camera.scale + event.deltaY * 0.001, 0.1, 2);
         });
     }
+    /**
+     * @param {number} deltaTimeMs
+     */
     update(deltaTimeMs) {
         this.physicsSolver.update(deltaTimeMs);
     }

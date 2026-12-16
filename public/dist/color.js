@@ -1,21 +1,35 @@
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d');
+if (ctx === null)
+    throw new Error('Problema na inicialização co módulo de Cores');
 canvas.width = 1;
 canvas.height = 1;
 export class Color {
+    /**
+     *
+     * @param r
+     * @param g
+     * @param b
+     * @param a
+     */
     constructor(r, g, b, a = 1) {
-        this.r = 0;
-        this.g = 0;
-        this.b = 0;
-        this.a = 1;
         this.r = r;
         this.g = g;
         this.b = b;
         this.a = Math.min(a, 1);
     }
+    /**
+     * Um objeto idêntico ao anterior
+     * @returns
+     */
     copy() {
         return new Color(this.r, this.g, this.b, this.a);
     }
+    /**
+     *
+     * @param value
+     * @returns this
+     */
     darken(value) {
         this.r *= value;
         this.g *= value;
@@ -26,7 +40,8 @@ export class Color {
         return `rgba(${this.r}, ${this.g}, ${this.b}, ${this.a})`;
     }
     /**
-     * @param {string} color
+     * @slow em função do canvas
+     * @param color
      * @returns
      */
     static from(color) {

@@ -16,13 +16,12 @@ export class ImageShape extends Shape {
     /**
      * @param {Vec2} position
      * @param {Vec2} size
-     * @param {any} image
+     * @param {CanvasImageSource} image
      * @param {string} color
      */
     constructor(position, size, image, color) {
         super(position, color);
         this.size = vec2(1, 1);
-        this.image = null;
         this.size = size;
         // @note João, longe do ideal ou mais flexível, mas por hora...
         this.image = image;
@@ -46,6 +45,7 @@ export class Polygon extends Shape {
      * @param {Vec2} position
      * @param {string} color
      * @param {Vec2[]} points
+     * @param {number} scale
      */
     constructor(position, color, points, scale) {
         super(position, color);

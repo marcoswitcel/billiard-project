@@ -19,6 +19,7 @@ export class Entity {
     constructor(currentPosition, acceleration, shape) {
         this.wasMoving = false;
         /**
+         * @note Número único usado para identificar a entidade
          * @type {number}
          * @readonly
          */
@@ -70,6 +71,14 @@ export class Entity {
      */
     isStoped() {
         return this.getCurrentVelocity().length() <= IN_MOVEMENT_THREASHOLD;
+    }
+    /**
+     * Para fins de depuração a descrição da classe contém o ID
+     * @public
+     * @return {string}
+     */
+    toString() {
+        return `Entity@${this.id}`;
     }
 }
 _a = symMarkedForRemoval;

@@ -13,10 +13,6 @@ export class Scene06 extends DemonstrationScene {
     constructor(ctx) {
         super();
         this.physicsSolver = new PhysicsSolver();
-        /**
-         * @type {Camera | null}
-         */
-        this.camera = null;
         this.ctx = ctx;
         this.camera = new Camera(vec2(265, 200), vec2(this.ctx.canvas.width, this.ctx.canvas.height));
         this.renderParams = new RenderParams();
@@ -30,6 +26,9 @@ export class Scene06 extends DemonstrationScene {
             this.camera.scale = between(this.camera.scale + event.deltaY * 0.001, 0.1, 2);
         });
     }
+    /**
+     * @param {number} deltaTimeMs
+     */
     update(deltaTimeMs) {
         this.physicsSolver.update(deltaTimeMs);
     }

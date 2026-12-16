@@ -8,10 +8,6 @@ export class Circle {
      */
     constructor(position, radius, color) {
         /**
-         * @type {Vec2}
-         */
-        this.position = null;
-        /**
          * @type {number}
          */
         this.radius = 0;

@@ -4,7 +4,7 @@ import { DemonstrationScene } from './demonstration-scene.js';
 import { Entity } from './entity.js';
 import { PhysicsSolver } from './physics-solver.js';
 import { Camera, render, RenderParams } from './render.js';
-import { Circle2 } from './shape.js';
+import { Circle2, Shape } from './shape.js';
 import { drawRect, drawCircle, between } from './utils.js';
 import { vec2 } from './vec2.js';
 export class Scene01 extends DemonstrationScene {
@@ -34,6 +34,9 @@ export class Scene01 extends DemonstrationScene {
             this.camera.scale = between(this.camera.scale + event.deltaY * 0.001, 0.1, 2);
         });
     }
+    /**
+     * @param {number} deltaTimeMs
+     */
     update(deltaTimeMs) {
         this.physicsSolver.update(deltaTimeMs);
     }

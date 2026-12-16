@@ -3,13 +3,13 @@ import { LineSegmentConstraint, RectangleConstraint } from './constraints.js';
 import { DemonstrationScene } from './demonstration-scene.js';
 import { Entity, symMarkedForRemoval } from './entity.js';
 import { table01Shape, tableBordersPolygonShape, triangleShape } from './figures.js';
-import { GameContex } from './game-context.js';
+import { appDefaults, GameContex } from './game-context.js';
 import { Params } from './params.js';
 import { PhysicsSolver } from './physics-solver.js';
 import { Camera, render, RenderParams } from './render.js';
-import { Circle2, Polygon, Rectangle, Shape } from './shape.js';
+import { Circle2, ImageShape, Polygon, Rectangle, Shape } from './shape.js';
 import { SoundHandle, SoundHandleState, SoundMixer } from './sounds/sound-mixer.js';
-import { drawRect, between, drawLine, renderLines, drawText } from './utils.js';
+import { drawRect, between, drawLine, renderLines, drawText, imageAsset } from './utils.js';
 import { Vec2, vec2 } from './vec2.js';
 /**
  *
@@ -19,6 +19,7 @@ import { Vec2, vec2 } from './vec2.js';
  */
 const calculateForce = (start, now) => Math.sin((now - start) / 180 / 2) + 1;
 const ballRadius = 10;
+const initialCameraScale = 1.5;
 /**
  *
  * @param {PhysicsSolver} physicsSolver
@@ -38,6 +39,7 @@ export class Scene07 extends DemonstrationScene {
          * @type {number|null}
          */
         this.lastClick = null;
+        this.shouldSkipTillStoped = false;
         this.ignoreEvents = false;
         /**
          * @type {Map<string, SoundHandle>}
@@ -55,6 +57,9 @@ export class Scene07 extends DemonstrationScene {
             }
             else if (event.key === 'r') {
                 this.resetGame();
+            }
+            else if (event.key === 'k') {
+                this.shouldSkipTillStoped = true;
             }
         };
         /**
@@ -138,6 +143,7 @@ export class Scene07 extends DemonstrationScene {
                 .add(this.camera.position)
                 .sub(this.ball.currentPosition)
                 .normalize()
+                .mul((this.gameContext.aimType == 'default') ? 1 : -1)
                 .mul(shootForce * modifier)
                 .mul(this.ball.lastDt);
             this.ball.currentPosition.add(force);
@@ -146,11 +152,12 @@ export class Scene07 extends DemonstrationScene {
             this.gameContext.firstBallHitted = null;
         };
         this.ctx = ctx;
-        this.camera = new Camera(vec2(350, 200), vec2(this.ctx.canvas.width, this.ctx.canvas.height), 1.50);
+        this.camera = new Camera(vec2(350, 200), vec2(this.ctx.canvas.width, this.ctx.canvas.height), initialCameraScale);
         this.renderParams = new RenderParams();
         this.mouseCoords = vec2(0, 0);
         this.visualElements = [];
         this.gameContext = new GameContex();
+        this.gameContext.aimType = Params.get('aim', 'inverted') === 'inverted' ? 'inverted' : 'default';
         // @note temporário
         this.gameContext.state = 'player_a';
     }
@@ -162,9 +169,8 @@ export class Scene07 extends DemonstrationScene {
         // avaliar como vou garantir a ordem da renderização...
         // Vou deixar comentado para avaliar...
         {
-            // const image = new Image();
-            // image.src = 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Test.svg'; // @note test image
-            // this.visualElements.push(new ImageShape(vec2(350, 200), vec2(500 * 0.9 * 2, 250 * 2), image,  '#0F0'));
+            const image = imageAsset('./resource/image/background-in-game.svg');
+            this.visualElements.push(new ImageShape(vec2(350, 200), vec2(appDefaults.height * 1.4, appDefaults.height), image, '#0F0'));
         }
         this.visualElements.push(new Rectangle(vec2(350, 200), vec2(500 * 0.9, 250), '#0F0'));
         {
@@ -192,11 +198,6 @@ export class Scene07 extends DemonstrationScene {
         this.visualElements.push(new Circle2(vec2(555, 95), 'rgba(0,0,0,0.60)', 13));
         this.visualElements.push(new Circle2(vec2(555, 305), 'rgba(0,0,0,0.60)', 13));
         this.renderParams.lightSource = vec2(350, 200);
-        /**
-         * @todo João, adicionar funcionalidade para detectar quando as bolas "pararam" de ser mover. Não
-         * sei bem como quero implementar isso, mas é necessário definir isso para saber se a "tacada" acertou ou não
-         * alguma bola.
-         */
         this.physicsSolver.reportCollision = (e1, e2) => {
             if (e1 === this.ball || e2 === this.ball) {
                 const other = e1 === this.ball ? e2 : e1;
@@ -204,6 +205,12 @@ export class Scene07 extends DemonstrationScene {
                     this.gameContext.firstBallHitted = other;
             }
             this.playCollisionSound(e1, e2);
+        };
+        this.physicsSolver.reportConstraintMovement = (e, c) => {
+            // @todo João, avaliar, debugar e melhorar...
+            if (c instanceof LineSegmentConstraint) {
+                const handle = this.gameContext.soundMixer.play('wall-collision', false, 0.15, true);
+            }
         };
         // @note acabei resolvendo isso de outra forma, mas agora funciona...
         this.physicsSolver.reportStoped = (e1) => { };
@@ -225,11 +232,18 @@ export class Scene07 extends DemonstrationScene {
          * dessa forma ficou mais estável a simualação.
          */
         this.physicsSolver.update(deltaTimeMs);
+        if (this.gameContext.waitingStop && this.shouldSkipTillStoped) {
+            // 3 vezes a velocidade normal, considerando o update de cima
+            this.physicsSolver.update(deltaTimeMs);
+            this.physicsSolver.update(deltaTimeMs);
+        }
         // sistema de som
         this.gameContext.soundMixer.clear();
         this.checkForPointsAndRemoveBalls();
         if (!this.gameContext.waitingStop || !allBallsStoped(this.physicsSolver))
             return;
+        // sinaliza que pode parar o speed up 
+        this.shouldSkipTillStoped = false;
         const isWhiteBallRemoved = this.gameContext.ballsInTheBucket.indexOf(this.ball) !== -1;
         const isThereBallsInTheBucket = this.gameContext.ballsInTheBucket.length > 0;
         this.gameContext.waitingStop = false;
@@ -304,6 +318,7 @@ export class Scene07 extends DemonstrationScene {
                 if (dist < bucketCircle.radius) {
                     ball[symMarkedForRemoval] = true;
                     this.gameContext.ballsInTheBucket.push(ball);
+                    this.gameContext.soundMixer.play('bucket', false, 0.2, true);
                 }
             }
         }
@@ -315,15 +330,18 @@ export class Scene07 extends DemonstrationScene {
         render(this.ctx, this.physicsSolver, this.camera, this.renderParams, (ctx) => {
             if (this.lastClick) {
                 const canvasCenter = vec2(ctx.canvas.width / 2, ctx.canvas.height / 2);
+                const screenScale = ctx.canvas.width / appDefaults.width;
+                const scale = this.camera.scale * screenScale;
                 const dir = vec2(this.mouseCoords.x * this.ctx.canvas.width, this.mouseCoords.y * this.ctx.canvas.height)
                     .sub(vec2(this.ctx.canvas.width / 2, this.ctx.canvas.height / 2))
-                    .div(this.camera.scale)
+                    .div(scale)
                     .add(this.camera.position)
                     .sub(this.ball.currentPosition)
+                    .mul((this.gameContext.aimType == 'default') ? 1 : -1)
                     .normalize();
-                const start = canvasCenter.copy().add(this.ball.currentPosition.copy().sub(this.camera.position).mul(this.camera.scale).sub(dir.copy().mul(10 + (calculateForce(this.lastClick, Date.now()) * 15)).mul(this.camera.scale)));
-                const end = canvasCenter.copy().add(this.ball.currentPosition.copy().sub(this.camera.position).mul(this.camera.scale).sub(dir.copy().mul(200 + (calculateForce(this.lastClick, Date.now()) * 15)).mul(this.camera.scale)));
-                drawLine(ctx, start, end, 'rgb(176, 79, 19)', 6 * this.camera.scale);
+                const start = canvasCenter.copy().add(this.ball.currentPosition.copy().sub(this.camera.position).mul(scale).sub(dir.copy().mul(10 + (calculateForce(this.lastClick, Date.now()) * 15)).mul(scale)));
+                const end = canvasCenter.copy().add(this.ball.currentPosition.copy().sub(this.camera.position).mul(scale).sub(dir.copy().mul(200 + (calculateForce(this.lastClick, Date.now()) * 15)).mul(scale)));
+                drawLine(ctx, start, end, 'rgb(176, 79, 19)', 6 * scale);
             }
         }, this.visualElements);
         if (this.lastClick) {
@@ -365,6 +383,7 @@ export class Scene07 extends DemonstrationScene {
     resetGame() {
         this.gameContext.reset();
         this.gameContext.state = 'player_a';
+        this.camera.scale = initialCameraScale;
         this.addBalls();
     }
     /**

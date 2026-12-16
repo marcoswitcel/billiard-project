@@ -1,6 +1,10 @@
 import { Entity } from './entity.js';
 import { SoundMixer } from './sounds/sound-mixer.js';
 import { SoundResourceManager } from './sounds/sound-resource-manager.js';
+export const appDefaults = {
+    width: 800,
+    height: 600,
+};
 export class GameContex {
     constructor() {
         /**
@@ -31,8 +35,17 @@ export class GameContex {
         this.ballsInTheBucket = [];
         this.color1 = '#FF0';
         this.color2 = '#F0A';
+        /**
+         * @type {'default'|'inverted'}
+         */
+        this.aimType = 'default';
         const soundResourceManager = new SoundResourceManager();
+        // som de colisão entre bolas
         soundResourceManager.add('collision', './resource/audio/Pen Clicking.mp3');
+        // som de bola colidindo com a borda da mesa
+        soundResourceManager.add('wall-collision', './resource/audio/Pen Clicking.mp3');
+        // som da bola colidindo/caindo na caçapa
+        soundResourceManager.add('bucket', './resource/audio/Pen Clicking.mp3');
         soundResourceManager.loadAll();
         this.soundMixer = new SoundMixer(soundResourceManager);
     }

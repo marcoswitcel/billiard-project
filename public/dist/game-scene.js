@@ -1,7 +1,11 @@
 import { Color } from './color.js';
+import { appDefaults } from './game-context.js';
 import { Scene07 } from './scene07.js';
-import { Button, theGUIGlobals } from './ui.js';
-import { drawRect, drawText } from './utils.js';
+import { ImageShape, Shape } from './shape.js';
+import { SoundMixer } from './sounds/sound-mixer.js';
+import { SoundResourceManager } from './sounds/sound-resource-manager.js';
+import { Button, sDescription, theGUIGlobals } from './ui.js';
+import { drawImage, drawRect, drawText } from './utils.js';
 import { vec2 } from './vec2.js';
 export class GameScene {
     /**
@@ -28,14 +32,25 @@ export class GameScene {
     cleanup() { }
 }
 export class BilliardScene extends GameScene {
+    /**
+     *
+     * @param {CanvasRenderingContext2D} ctx
+     */
     constructor(ctx) {
         super(ctx);
         /**
          * @type {Button[]}
          */
         this.components = [];
+        /**
+         * @type {GameScene|null}
+         */
         this.newScene = null;
         this.paused = false;
+        /**
+         *
+         * @param {KeyboardEvent} event
+         */
         this.handlePause = (event) => {
             if (event.code === 'KeyP') {
                 this.paused = !this.paused;
@@ -47,34 +62,36 @@ export class BilliardScene extends GameScene {
         this.scene.camera.position.y -= 20;
     }
     setup() {
-        const buttonA = new Button();
+        const buttonMenu = new Button();
         const buttonPaused = new Button();
         const buttonRestart = new Button();
-        // @todo João analisar se os handlers serão feitos assim
-        buttonA['handlers'] = [() => { this.newScene = new MenuScene(this.ctx); }];
+        buttonMenu['handlers'] = [() => { this.newScene = new MenuScene(this.ctx); }];
         buttonPaused['handlers'] = [() => { this.paused = false; }];
         buttonRestart['handlers'] = [() => { this.scene.resetGame(); this.paused = false; }];
-        this.components = [buttonA, buttonRestart, buttonPaused,];
-        buttonA.text = 'Menu';
-        applyButtonStyle(buttonA);
-        buttonA.fontSize = 16;
+        this.components = [buttonPaused, buttonRestart, buttonMenu,];
+        buttonMenu.text = 'Menu';
+        applyButtonStyle(buttonMenu);
+        buttonMenu.fontSize = 16;
         buttonRestart.text = 'Reiniciar';
         applyButtonStyle(buttonRestart);
         buttonRestart.fontSize = 16;
         buttonPaused.text = 'Voltar ao Jogo';
         applyButtonStyle(buttonPaused);
         buttonPaused.fontSize = 18;
-        const xOffset = 10;
-        let yOffset = 10;
+        const xOffset = this.ctx.canvas.width / 2;
+        let yOffset = this.ctx.canvas.height / 2;
         for (const button of this.components) {
-            button.resizeToFitContent(button.fontSize);
-            button.targetArea.position.x = xOffset;
-            button.targetArea.position.y = yOffset;
-            yOffset += button.height + 5;
+            button.resizeToFitContent(button.fontSize * 0.75);
+            button.targetArea.position.x = xOffset - button.width / 2;
+            button.targetArea.position.y = yOffset - button.height / 2;
+            yOffset += button.height + 10;
         }
         document.addEventListener('keyup', this.handlePause);
         this.scene.setup();
     }
+    /**
+     * @param {number} deltaTimeMs
+     */
     update(deltaTimeMs) {
         if (this.paused) {
             for (const button of this.components) {
@@ -91,6 +108,9 @@ export class BilliardScene extends GameScene {
         this.scene.ignoreEvents = this.paused;
         this.scene.update(deltaTimeMs);
     }
+    /**
+     * @param {number} deltaTimeMs
+     */
     render(deltaTimeMs) {
         this.scene.render();
         if (this.paused) {
@@ -116,7 +136,6 @@ const applyButtonStyle = (button) => {
     button.backgroundColor = new Color(0, 0, 255).darken(0.75);
     button.highlightBackgroundColor = new Color(0, 0, 255);
 };
-const sDescription = Symbol('Button.description');
 export class MenuScene extends GameScene {
     constructor() {
         super(...arguments);
@@ -124,16 +143,30 @@ export class MenuScene extends GameScene {
          * @type {Button[]}
          */
         this.components = [];
+        /**
+         * @type {GameScene|null}
+         */
         this.newScene = null;
+        /**
+         * @type {Shape[]}
+         */
+        this.visualElements = [];
+        /**
+         * @type {SoundMixer}
+         */
+        this.soundMixer = new SoundMixer(new SoundResourceManager());
     }
     setup() {
+        // som de colisão entre bolas
+        this.soundMixer.soundResourceManager.add('button-hover', './resource/audio/Pen Clicking.mp3');
+        this.soundMixer.soundResourceManager.loadAll();
         const buttonA = new Button();
         const buttonB = new Button();
         const buttonPlacar = new Button();
         // @note acredito que seria melhor exibir essas descrições no canvas ao invés de usar o atributo 'title'
         buttonA[sDescription] = 'Modo um jogador e 2 jogadores';
         buttonB[sDescription] = 'Preferências do jogador';
-        buttonPlacar[sDescription] = 'Veja seus placares';
+        buttonPlacar[sDescription] = 'Veja seu placar';
         this.components = [buttonA, buttonB, buttonPlacar];
         buttonA.text = 'Jogar';
         buttonB.text = 'Configurações';
@@ -147,7 +180,14 @@ export class MenuScene extends GameScene {
             button.targetArea.position.y = yOffset - button.height / 2;
             yOffset += button.height + 5;
         }
+        const image = new Image();
+        image.src = './resource/image/background-menu.svg'; // @todo João, trocar a arte do menu...
+        const scale = 1;
+        this.visualElements.push(new ImageShape(vec2(appDefaults.width / 2, appDefaults.height / 2), vec2(appDefaults.height * 1.4 * scale, appDefaults.height * scale), image, '#0F0'));
     }
+    /**
+     * @param {number} deltaTimeMs
+     */
     update(deltaTimeMs) {
         // @note ajustar para atualizar menos o dom :titleThing
         this.ctx.canvas.removeAttribute('title');
@@ -158,12 +198,29 @@ export class MenuScene extends GameScene {
                 this.ctx.canvas.setAttribute('title', button[sDescription]);
             }
             if (button.isClicked) {
+                // @note João, adicionar sons ao click?
+                // this.soundMixer.play('button-hover');
                 this.newScene = new BilliardScene(this.ctx);
             }
         }
     }
+    /**
+     * @param {number} deltaTimeMs
+     */
     render(deltaTimeMs) {
         drawRect(this.ctx, '#2576da', 0, 0, this.ctx.canvas.width, this.ctx.canvas.height);
+        // @note João, abstrair o render do menu?
+        const canvasCenter = vec2(this.ctx.canvas.width / 2, this.ctx.canvas.height / 2);
+        const screenScale = this.ctx.canvas.width / appDefaults.width;
+        const scale = 1 * screenScale;
+        for (const visualElement of this.visualElements) {
+            const position = canvasCenter.copy().add(visualElement.position.copy().sub(canvasCenter).mul(scale));
+            if (visualElement instanceof ImageShape) {
+                const width = visualElement.size.x * scale;
+                const height = visualElement.size.y * scale;
+                drawImage(this.ctx, visualElement.image, position.x - width / 2, position.y - height / 2, width, height);
+            }
+        }
         drawText(this.ctx, 'Project: Billiard', vec2(this.ctx.canvas.width / 2, this.ctx.canvas.height * 0.25), 40, 'white', 'monospace', 'center', 'middle');
         for (const button of this.components) {
             button.render(this.ctx);
