@@ -51,6 +51,10 @@ const updateScene = () => {
  * @type {DemonstrationScene|null}
  */
 let scene = null;
+
+/**
+ * @type {Record<string, new (...args : any[]) => DemonstrationScene>}
+ */
 const scenes = {
   scene01: Scene01,
   scene02: Scene02,
@@ -64,7 +68,7 @@ const scenes = {
 const parameters = new URLSearchParams(window.location.search);
 
 if (parameters.has('scene')) {
-  select.value = parameters.get('scene');
+  select.value = parameters.get('scene') || '';
 }
 
 updateScene();

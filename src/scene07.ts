@@ -1,8 +1,8 @@
 import { Circle } from './circle.js';
-import { LineSegmentConstraint, RectangleConstraint } from './constraints.js';
+import { LineSegmentConstraint } from './constraints.js';
 import { DemonstrationScene } from './demonstration-scene.js';
 import { Entity, symMarkedForRemoval } from './entity.js';
-import { table01Shape, tableBordersPolygonShape, triangleShape } from './figures.js';
+import { table01Shape, tableBordersPolygonShape } from './figures.js';
 import { appDefaults, GameContex } from './game-context.js';
 import { Params } from './params.js';
 import { PhysicsSolver } from './physics-solver.js';
@@ -14,51 +14,37 @@ import { Vec2, vec2 } from './vec2.js';
 
 /**
  * 
- * @param {number} start 
- * @param {number} now 
+ * @param start 
+ * @param now 
  * @returns 
  */
-const calculateForce = (start, now) => Math.sin((now - start) / 180 / 2) + 1;
+const calculateForce = (start: number, now: number) => Math.sin((now - start) / 180 / 2) + 1;
 
 const ballRadius = 10;
 const initialCameraScale = 1.5;
 
 /**
  * 
- * @param {PhysicsSolver} physicsSolver 
- * @returns {boolean}
+ * @param physicsSolver  
+ * @returns checagem padrão que confirma se todas entidades param de se mover
  */
-const allBallsStoped = (physicsSolver) => {
+const allBallsStoped = (physicsSolver: PhysicsSolver): boolean => {
   return !physicsSolver.entities.find(e => !e.isStoped())
 }
 
 export class Scene07 extends DemonstrationScene {
+  
   physicsSolver = new PhysicsSolver();
-  /**
-   * @type {CanvasRenderingContext2D}
-   */
-  ctx;
-
-  /**
-   * @type {number|null}
-   */
-  lastClick = null;
-
-  camera;
-  renderParams;
-  mouseCoords;
-  /**
-   * @type {Shape[]}
-   */
-  visualElements;
+  gameContext = new GameContex();
+  renderParams = new RenderParams();
+  ctx: CanvasRenderingContext2D;
+  lastClick: number | null = null;
+  camera: Camera;
+  mouseCoords = vec2(0, 0);
+  visualElements: Shape[] = [];
   shouldSkipTillStoped = false;
   ignoreEvents = false;
-
-  /**
-   * @type {Entity}
-   */
-  // @ts-expect-error
-  ball;
+  ball: Entity;
 
   /**
    * @type {Map<string, SoundHandle>}
@@ -66,24 +52,21 @@ export class Scene07 extends DemonstrationScene {
   collisionSounds = new Map;
 
   /**
-   * @param {CanvasRenderingContext2D} ctx
+   * @param ctx
    */
-  constructor(ctx) {
+  constructor(ctx: CanvasRenderingContext2D) {
     super();
 
     this.ctx = ctx;
-    
     this.camera = new Camera(vec2(350, 200), vec2(this.ctx.canvas.width, this.ctx.canvas.height), initialCameraScale);
-    this.renderParams = new RenderParams();
-    this.mouseCoords = vec2(0, 0);
-    this.visualElements = [];
-    this.gameContext = new GameContex();
     this.gameContext.aimType = Params.get('aim', 'inverted') === 'inverted' ? 'inverted' : 'default';
     // @note temporário
     this.gameContext.state = 'player_a';
+
+    this.ball = new Entity(vec2(265, 200), vec2(0, 0), new Circle(vec2(250, 200), 10, '#FFF'));
   }
 
-  setup() {
+  public override setup(): void {
     this.physicsSolver.gravity.set(0, 0);
     this.physicsSolver.friction = 60;
     
@@ -160,10 +143,10 @@ export class Scene07 extends DemonstrationScene {
 
   /**
    * 
-   * @param {number} deltaTimeMs 
+   * @param deltaTimeMs 
    * @returns 
    */
-  update(deltaTimeMs) {
+  public override update(deltaTimeMs: number) {
     /**
      * @note tentei implementar um mecanismo simples, onde atualizo 3 vezes passando o deltaTimeMs dividido por três;
      * dessa forma ficou mais estável a simualação.
@@ -238,9 +221,9 @@ export class Scene07 extends DemonstrationScene {
   }
 
   /**
-   * @param {string | null} fromColor
+   * @param fromColor
    */
-  removeABall(fromColor) {
+  private removeABall(fromColor: string | null): void {
     const entities = this.physicsSolver.entities;
     const newEntities = [];
     let removed = false;
@@ -256,7 +239,7 @@ export class Scene07 extends DemonstrationScene {
   }
 
   checkForPointsAndRemoveBalls() {
-    const buckets = this.visualElements.filter(e => e instanceof Circle2);
+    const buckets = this.visualElements.filter((e): e is Circle2 => e instanceof Circle2);
     
     for (const ball of this.physicsSolver.entities) {
       for (const bucketCircle of buckets) {
@@ -355,10 +338,10 @@ export class Scene07 extends DemonstrationScene {
   }
 
   /**
-   * @param {KeyboardEvent} event 
+   * @param event 
    * @returns 
    */
-  handleKeyup = (event) => {
+  handleKeyup = (event: KeyboardEvent): void => {
     if (this.ignoreEvents) return;
     
     if (event.key === ' ') {
@@ -371,10 +354,9 @@ export class Scene07 extends DemonstrationScene {
   }
 
   /**
-   * @param {KeyboardEvent} event 
-   * @returns 
+   * @param event 
    */
-  handleKeydown = (event) => {
+  handleKeydown = (event: KeyboardEvent): void => {
     if (this.ignoreEvents) return;
     
     if (event.key === 'ArrowRight') {
@@ -389,20 +371,19 @@ export class Scene07 extends DemonstrationScene {
   }
 
   /**
-   * @param {WheelEvent} event 
-   * @returns 
+   * @param event 
    */
-  handleWheel = (event) => {
+  handleWheel = (event: WheelEvent) => {
     if (this.ignoreEvents) return;
     
     this.camera.scale = between(this.camera.scale + event.deltaY * 0.001, 0.1, 2);
   }
 
   /**
-   * @param {MouseEvent} event 
+   * @param event 
    * @returns 
    */
-  handleMousedown = event => {
+  handleMousedown = (event: MouseEvent): void => {
     if (this.ignoreEvents) return;
     
     if (event.which !== 1) return;
@@ -415,10 +396,10 @@ export class Scene07 extends DemonstrationScene {
   }
 
   /**
-   * @param {MouseEvent} event 
+   * @param event 
    * @returns 
    */
-  handleMousemove = (event) => {
+  handleMousemove = (event: MouseEvent): void => {
     if (this.ignoreEvents) return;
     
     const canvas = this.ctx.canvas;
@@ -427,10 +408,10 @@ export class Scene07 extends DemonstrationScene {
   }
 
   /**
-   * @param {MouseEvent} event 
+   * @param event 
    * @returns 
    */
-  handleMouseup = (event) => {
+  handleMouseup = (event: MouseEvent) => {
     if (this.ignoreEvents) return;
     
     if (event.which !== 1) return;
@@ -466,10 +447,10 @@ export class Scene07 extends DemonstrationScene {
 
   /**
    * Executa o som de colisão para um determinado par de entidades, sem permitir duplicar
-   * @param {Entity} e1 
-   * @param {Entity} e2 
+   * @param e1 
+   * @param e2 
    */
-  playCollisionSound(e1, e2) {
+  playCollisionSound(e1: Entity, e2: Entity): void {
     const id = e1.id > e2.id ? `${e2.id}-${e1.id}` : `${e1.id}-${e2.id}`;
 
     const currentHandle = this.collisionSounds.get(id);
@@ -493,10 +474,10 @@ export class Scene07 extends DemonstrationScene {
 
 /**
  * 
- * @param {CanvasRenderingContext2D} ctx 
- * @param {SoundMixer} soundMixer 
+ * @param ctx 
+ * @param soundMixer 
  */
-function renderSoundDebugView(ctx, soundMixer) {
+function renderSoundDebugView(ctx: CanvasRenderingContext2D, soundMixer: SoundMixer) {
   // Deixando a largura da linha escalável
   const color = '#0f0';
   const fontFamily = 'monospace';

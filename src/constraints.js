@@ -174,6 +174,7 @@ export class LineSegmentConstraint extends Constraint {
       if (isLineSegmentIntersecting(this.start, this.end, entity.oldPosition, currentPositionPlusRadius)) {
         const pi = calculateIntersectionOfLineSegments(this.start, this.end, entity.oldPosition, currentPositionPlusRadius);
         console.assert(pi !== null, "não deveria ser nullo");
+        if (pi === null) throw Error('não deveria ser nullo');
         
         // @url https://stackoverflow.com/questions/1211212/how-to-calculate-an-angle-from-three-points#31334882
         const quarterOfCircle = Math.PI / 2;

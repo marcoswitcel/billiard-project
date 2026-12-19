@@ -67,6 +67,10 @@ export class Scene02 extends DemonstrationScene {
     });
   }
 
+  /**
+   * @override
+   * @param {number} deltaTimeMs 
+   */
   update(deltaTimeMs) {
     this.physicsSolver.update(deltaTimeMs);
   }
