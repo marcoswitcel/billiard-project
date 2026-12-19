@@ -7,6 +7,7 @@ import { Scene04 } from './scene04.js';
 import { Scene05 } from './scene05.js';
 import { Scene06 } from './scene06.js';
 import { Scene07 } from './scene07.js';
+import { Scene08 } from './scene08.js';
 import { drawText, isFullScreen } from './utils.js';
 import { vec2 } from './vec2.js';
 
@@ -63,6 +64,7 @@ const scenes = {
   scene05: Scene05,
   scene06: Scene06,
   scene07: Scene07,
+  scene08: Scene08,
 }
 
 const parameters = new URLSearchParams(window.location.search);
