@@ -2,6 +2,7 @@ import { Circle } from './circle.js';
 import { LineSegmentConstraint } from './constraints.js';
 import { DemonstrationScene } from './demonstration-scene.js';
 import { Entity } from './entity.js';
+import { Params } from './params.js';
 import { PhysicsSolver } from './physics-solver.js';
 import { Camera, render, RenderParams } from './render.js';
 import { drawRect, between } from './utils.js';
@@ -36,6 +37,16 @@ export class Scene08 extends DemonstrationScene {
 
     this.ctx.canvas.addEventListener('wheel', (event) => {
       this.camera.scale = between(this.camera.scale + event.deltaY * 0.001, 0.1, 2);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const speedFactor = Params.get('speedFactor', 1);
+      
+      if (event.key === '+') {
+        Params.set('speedFactor', between(speedFactor + 0.01, 0, 10));
+      } else if (event.key === '-') {
+        Params.set('speedFactor', between(speedFactor - 0.01, 0, 10));
+      }
     });
   }
 
