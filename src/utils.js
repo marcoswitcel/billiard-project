@@ -226,6 +226,39 @@ export function calculateIntersectionOfLineSegments(s0, e0, s1,  e1) {
   return intersection;
 }
 
+/**
+ * Retorna o ponto mais próximo do segmento através de `closestX` e `closestY` e o fator `t` para indicar
+ * a posição ao longo do segmento.
+ * 
+ * @param {Readonly<Vec2>} p 
+ * @param {Readonly<Vec2>} a 
+ * @param {Readonly<Vec2>} b
+ * 
+ * @returns {{ closestX: number, closestY: number, t: number }} `closestX` e `closestY` definem o ponto mais próximo de P,
+ * dentro do segmento, com a informação de T é possível saber se esse ponto é A ou B.
+ */
+export function closestPointOnSegment(p, a, b) {
+  const ab = b.copy().sub(a);
+  
+  // lenth mas sem a raíz quadrada, por isso não usamos `ab.length()`
+  const abLenSq = ab.x * ab.x + ab.y * ab.y;
+
+  if (abLenSq === 0) {
+    return { closestX: a.x, closestY: a.y, t: 0 };
+  }
+
+  const ap = p.copy().sub(a);
+  // se no futuro precisar posso expor a posição sem o clamp
+  const rawT = (ap.x * ab.x + ap.y * ab.y) / abLenSq;
+  const t = Math.max(0, Math.min(1, rawT));
+
+  return {
+    closestX: a.x + t * ab.x,
+    closestY: a.y + t * ab.y,
+    t,
+  };
+}
+
 
 /**
  * @url https://stackoverflow.com/questions/2259476/rotating-a-point-about-another-point-2d#answer-2259502
