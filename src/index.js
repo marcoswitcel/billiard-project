@@ -1,13 +1,13 @@
-import { DemonstrationScene } from './demonstration-scene.js';
+import { DemonstrationScene } from './scenes/demonstration-scene.js';
 import { Params } from './params.js';
-import { Scene01 } from './scene01.js';
-import { Scene02 } from './scene02.js';
-import { Scene03 } from './scene03.js';
-import { Scene04 } from './scene04.js';
-import { Scene05 } from './scene05.js';
-import { Scene06 } from './scene06.js';
-import { Scene07 } from './scene07.js';
-import { Scene08 } from './scene08.js';
+import { Scene01 } from './scenes/scene01.js';
+import { Scene02 } from './scenes/scene02.js';
+import { Scene03 } from './scenes/scene03.js';
+import { Scene04 } from './scenes/scene04.js';
+import { Scene05 } from './scenes/scene05.js';
+import { Scene06 } from './scenes/scene06.js';
+import { Scene07 } from './scenes/scene07.js';
+import { Scene08 } from './scenes/scene08.js';
 import { drawText, isFullScreen } from './utils.js';
 import { vec2 } from './vec2.js';
 

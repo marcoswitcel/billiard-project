@@ -1,16 +1,16 @@
-import { Circle } from './circle.js';
-import { LineSegmentConstraint } from './constraints.js';
+import { Circle } from '../circle.js';
+import { LineSegmentConstraint } from '../constraints.js';
 import { DemonstrationScene } from './demonstration-scene.js';
-import { Entity, symMarkedForRemoval } from './entity.js';
-import { table01Shape, tableBordersPolygonShape } from './figures.js';
-import { appDefaults, GameContex } from './game-context.js';
-import { Params } from './params.js';
-import { PhysicsSolver } from './physics-solver.js';
-import { Camera, render, RenderParams } from './render.js';
-import { Circle2, ImageShape, Polygon, Rectangle, Shape } from './shape.js';
-import { SoundHandle, SoundHandleState, SoundMixer } from './sounds/sound-mixer.js';
-import { drawRect, between, drawLine, renderLines, drawText, imageAsset } from './utils.js';
-import { Vec2, vec2 } from './vec2.js';
+import { Entity, symMarkedForRemoval } from '../entity.js';
+import { table01Shape, tableBordersPolygonShape } from '../figures.js';
+import { appDefaults, GameContex } from '../game-context.js';
+import { Params } from '../params.js';
+import { PhysicsSolver } from '../physics-solver.js';
+import { Camera, render, RenderParams } from '../render.js';
+import { Circle2, ImageShape, Polygon, Rectangle, Shape } from '../shape.js';
+import { SoundHandle, SoundHandleState, SoundMixer } from '../sounds/sound-mixer.js';
+import { drawRect, between, drawLine, renderLines, drawText, imageAsset } from '../utils.js';
+import { Vec2, vec2 } from '../vec2.js';
 
 /**
  * 

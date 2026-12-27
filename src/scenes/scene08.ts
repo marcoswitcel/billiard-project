@@ -1,12 +1,12 @@
-import { Circle } from './circle.js';
-import { LineSegmentConstraint } from './constraints.js';
+import { Circle } from '../circle.js';
+import { LineSegmentConstraint } from '../constraints.js';
 import { DemonstrationScene } from './demonstration-scene.js';
-import { Entity } from './entity.js';
-import { Params } from './params.js';
-import { PhysicsSolver } from './physics-solver.js';
-import { Camera, render, RenderParams } from './render.js';
-import { drawRect, between } from './utils.js';
-import { vec2 } from './vec2.js';
+import { Entity } from '../entity.js';
+import { Params } from '../params.js';
+import { PhysicsSolver } from '../physics-solver.js';
+import { Camera, render, RenderParams } from '../render.js';
+import { drawRect, between } from '../utils.js';
+import { vec2 } from '../vec2.js';
 
 
 export class Scene08 extends DemonstrationScene {

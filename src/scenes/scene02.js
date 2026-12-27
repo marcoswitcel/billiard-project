@@ -1,10 +1,10 @@
-import { Circle } from './circle.js';
+import { Circle } from '../circle.js';
 import { DemonstrationScene } from './demonstration-scene.js';
-import { Entity } from './entity.js';
-import { PhysicsSolver } from './physics-solver.js';
-import { Camera, render, RenderParams } from './render.js';
-import { between, drawRect } from './utils.js';
-import { vec2 } from './vec2.js';
+import { Entity } from '../entity.js';
+import { PhysicsSolver } from '../physics-solver.js';
+import { Camera, render, RenderParams } from '../render.js';
+import { between, drawRect } from '../utils.js';
+import { vec2 } from '../vec2.js';
 
 
 export class Scene02 extends DemonstrationScene {
