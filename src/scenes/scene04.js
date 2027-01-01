@@ -1,12 +1,12 @@
-import { Circle } from './circle.js';
-import { RectangleConstraint } from './constraints.js';
+import { Circle } from '../circle.js';
+import { RectangleConstraint } from '../constraints.js';
 import { DemonstrationScene } from './demonstration-scene.js';
-import { Entity } from './entity.js';
-import { IN_MOVEMENT_THREASHOLD, PhysicsSolver } from './physics-solver.js';
-import { Camera, render, RenderParams } from './render.js';
-import { Rectangle, Shape } from './shape.js';
-import { drawRect, drawCircle, between, drawLine } from './utils.js';
-import { vec2 } from './vec2.js';
+import { Entity } from '../entity.js';
+import { IN_MOVEMENT_THREASHOLD, PhysicsSolver } from '../physics-solver.js';
+import { Camera, render, RenderParams } from '../render.js';
+import { Rectangle, Shape } from '../shape.js';
+import { drawRect, drawCircle, between, drawLine } from '../utils.js';
+import { vec2 } from '../vec2.js';
 
 
 /**

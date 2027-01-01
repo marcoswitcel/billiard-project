@@ -1,4 +1,14 @@
 
+
+/**
+ * Vector de dois componentes, formato sem os métodos para permitir interação com
+ * os objetos que tem a mesma forma porém não terão os métodos.
+ */
+export interface Vec2Like {
+  x: number;
+  y: number;
+}
+
 export class Vec2 {
   
   x: number;

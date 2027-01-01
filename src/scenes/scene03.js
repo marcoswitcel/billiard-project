@@ -1,15 +1,15 @@
-import { Circle } from './circle.js';
-import { CircleConstraint } from './constraints.js';
+import { Circle } from '../circle.js';
+import { RectangleConstraint } from '../constraints.js';
 import { DemonstrationScene } from './demonstration-scene.js';
-import { Entity } from './entity.js';
-import { PhysicsSolver } from './physics-solver.js';
-import { Camera, render, RenderParams } from './render.js';
-import { Circle2, Shape } from './shape.js';
-import { drawRect, drawCircle, between } from './utils.js';
-import { vec2 } from './vec2.js';
+import { Entity } from '../entity.js';
+import { PhysicsSolver } from '../physics-solver.js';
+import { Camera, render, RenderParams } from '../render.js';
+import { Rectangle, Shape } from '../shape.js';
+import { between, drawRect } from '../utils.js';
+import { vec2 } from '../vec2.js';
 
 
-export class Scene01 extends DemonstrationScene {
+export class Scene03 extends DemonstrationScene {
   physicsSolver = new PhysicsSolver();
   /**
    * @type {CanvasRenderingContext2D}
@@ -19,7 +19,7 @@ export class Scene01 extends DemonstrationScene {
   /**
    * @type {Shape[]}
    */
-  visualElements;
+  visualElements = [];
 
   /**
    * @param {CanvasRenderingContext2D} ctx
@@ -34,17 +34,16 @@ export class Scene01 extends DemonstrationScene {
   }
 
   setup() {
-    this.physicsSolver.constraints.push(new CircleConstraint(vec2(250, 200), 100));
-    this.visualElements.push(new Circle2(vec2(250, 200), '#0F0', 100));
-    
-    this.physicsSolver.entities.push(new Entity(vec2(265, 200), vec2(0, 0), new Circle(vec2(250, 200), 10, '#00F')));
+    this.physicsSolver.constraints.push(new RectangleConstraint(vec2(250, 200), 200, 150, 0));
+    this.visualElements.push(new Rectangle(vec2(250, 200), vec2(200, 150), '#0F0'));
 
+    this.physicsSolver.entities.push(new Entity(vec2(265, 200), vec2(0, 0), new Circle(vec2(250, 200), 10, '#00F')));
 
     document.addEventListener('keyup', event => {
       if (event.key === ' ') {
         const radius = Math.random() * 5 + 5;
         const color = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255})`;
-        this.physicsSolver.entities.push(new Entity(vec2(265, 200), vec2(0, 0), new Circle(vec2(250, 200), radius, color)));
+        this.physicsSolver.entities.push(new Entity(vec2(265 + Math.random() * 10, 200), vec2(0, 0), new Circle(vec2(250, 200), radius, color)));
       }
     });
 
