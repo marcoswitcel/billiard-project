@@ -1,6 +1,6 @@
 import { Color } from './color.js';
 import { appDefaults } from './game-context.js';
-import { Scene07 } from './scene07.js';
+import { Scene07 } from './scenes/scene07.js';
 import { ImageShape, Shape } from './shape.js';
 import { SoundMixer } from './sounds/sound-mixer.js';
 import { SoundResourceManager } from './sounds/sound-resource-manager.js';
