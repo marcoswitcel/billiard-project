@@ -135,9 +135,9 @@ export class Scene07 extends DemonstrationScene {
 
     document.addEventListener('keyup', this.handleKeyup);
     document.addEventListener('keydown', this.handleKeydown);
-    this.ctx.canvas.addEventListener('mousedown', this.handleMousedown);
-    this.ctx.canvas.addEventListener('mousemove', this.handleMousemove);
-    this.ctx.canvas.addEventListener('mouseup', this.handleMouseup);
+    this.ctx.canvas.addEventListener('pointerdown', this.handleMousedown);
+    this.ctx.canvas.addEventListener('pointermove', this.handleMousemove);
+    this.ctx.canvas.addEventListener('pointerup', this.handleMouseup);
     this.ctx.canvas.addEventListener('wheel', this.handleWheel, { passive: true });
   }
 
@@ -324,9 +324,9 @@ export class Scene07 extends DemonstrationScene {
     document.removeEventListener('keyup', this.handleKeyup);
     document.removeEventListener('keydown', this.handleKeydown);
     this.ctx.canvas.removeEventListener('wheel', this.handleWheel);
-    this.ctx.canvas.removeEventListener('mousedown', this.handleMousedown);
-    this.ctx.canvas.removeEventListener('mousemove', this.handleMousemove);
-    this.ctx.canvas.removeEventListener('mouseup', this.handleMouseup);
+    this.ctx.canvas.removeEventListener('pointerdown', this.handleMousedown);
+    this.ctx.canvas.removeEventListener('pointermove', this.handleMousemove);
+    this.ctx.canvas.removeEventListener('pointerup', this.handleMouseup);
   }
 
   resetGame() {
@@ -383,7 +383,7 @@ export class Scene07 extends DemonstrationScene {
    * @param event 
    * @returns 
    */
-  handleMousedown = (event: MouseEvent): void => {
+  handleMousedown = (event: PointerEvent): void => {
     if (this.ignoreEvents) return;
     
     if (event.which !== 1) return;
@@ -399,7 +399,7 @@ export class Scene07 extends DemonstrationScene {
    * @param event 
    * @returns 
    */
-  handleMousemove = (event: MouseEvent): void => {
+  handleMousemove = (event: PointerEvent): void => {
     if (this.ignoreEvents) return;
     
     const canvas = this.ctx.canvas;
@@ -411,7 +411,7 @@ export class Scene07 extends DemonstrationScene {
    * @param event 
    * @returns 
    */
-  handleMouseup = (event: MouseEvent) => {
+  handleMouseup = (event: PointerEvent) => {
     if (this.ignoreEvents) return;
     
     if (event.which !== 1) return;

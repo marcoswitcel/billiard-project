@@ -18,11 +18,11 @@ export class GUIGlobals {
    * @param {HTMLCanvasElement} canvas 
    */
   setupListeners(canvas) {
-    canvas.addEventListener('mousedown', event => {
+    canvas.addEventListener('pointerdown', event => {
       this.mouseDown = true;
     });
 
-    canvas.addEventListener('mousemove', event => {
+    canvas.addEventListener('pointermove', event => {
       const boundings = canvas.getBoundingClientRect();
 
       this.mouseX = (event.clientX - boundings.x) * (canvas.width / canvas.clientWidth);
