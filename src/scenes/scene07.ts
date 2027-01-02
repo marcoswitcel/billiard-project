@@ -21,7 +21,7 @@ import { Vec2, vec2 } from '../vec2.js';
 const calculateForce = (start: number, now: number) => Math.sin((now - start) / 180 / 2) + 1;
 
 const ballRadius = 10;
-const initialCameraScale = 1.5;
+const initialCameraScale = 1.4;
 
 /**
  * 
@@ -139,6 +139,8 @@ export class Scene07 extends DemonstrationScene {
     this.ctx.canvas.addEventListener('pointermove', this.handleMousemove);
     this.ctx.canvas.addEventListener('pointerup', this.handleMouseup);
     this.ctx.canvas.addEventListener('wheel', this.handleWheel, { passive: true });
+
+    this.resetGame();
   }
 
   /**
