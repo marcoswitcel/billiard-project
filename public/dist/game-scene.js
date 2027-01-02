@@ -210,14 +210,15 @@ export class MenuScene extends GameScene {
     render(deltaTimeMs) {
         drawRect(this.ctx, '#2576da', 0, 0, this.ctx.canvas.width, this.ctx.canvas.height);
         // @note João, abstrair o render do menu?
+        const canvas = this.ctx.canvas;
         const canvasCenter = vec2(this.ctx.canvas.width / 2, this.ctx.canvas.height / 2);
         const screenScale = this.ctx.canvas.width / appDefaults.width;
         const scale = 1 * screenScale;
         for (const visualElement of this.visualElements) {
             const position = canvasCenter.copy().add(visualElement.position.copy().sub(canvasCenter).mul(scale));
             if (visualElement instanceof ImageShape) {
-                const width = visualElement.size.x * scale;
-                const height = visualElement.size.y * scale;
+                const width = visualElement.size.x * scale * canvas.width / appDefaults.width;
+                const height = visualElement.size.y * scale * canvas.width / appDefaults.width;
                 drawImage(this.ctx, visualElement.image, position.x - width / 2, position.y - height / 2, width, height);
             }
         }

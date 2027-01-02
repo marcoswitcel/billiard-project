@@ -16,6 +16,7 @@ export class Camera {
     /**
      * @param {Vec2} position
      * @param {Vec2} size
+     * @param {number} scale
      */
     constructor(position, size, scale = 1) {
         this.position = vec2(0, 0);
@@ -41,6 +42,7 @@ export function render(ctx, physicsSolver, camera, renderParams, customDrawRouti
     const constraintBorderColorDebug = 'rgba(0, 130, 0, 0.75)';
     const forceDebugColor = 'rgba(0, 0, 255, 1)';
     const canvasCenter = vec2(ctx.canvas.width / 2, ctx.canvas.height / 2);
+    const canvas = ctx.canvas;
     const screenScale = ctx.canvas.width / appDefaults.width;
     const scale = camera.scale * screenScale;
     const lineWidth = 2 * scale;
@@ -61,8 +63,10 @@ export function render(ctx, physicsSolver, camera, renderParams, customDrawRouti
                 drawCircle(ctx, position.x, position.y, radius, visualElement.color);
             }
             else if (visualElement instanceof ImageShape) {
-                const width = visualElement.size.x * scale;
-                const height = visualElement.size.y * scale;
+                // @note tentando ajustar os problemas da falta de dimensionamento dos elementos baseados na resolução...
+                // Isso só funciona se o canvas tiver o mesmo aspect ratio da câmera
+                const width = visualElement.size.x * scale * canvas.width / appDefaults.width;
+                const height = visualElement.size.y * scale * canvas.height / appDefaults.height;
                 drawImage(ctx, visualElement.image, position.x - width / 2, position.y - height / 2, width, height);
             }
         }
