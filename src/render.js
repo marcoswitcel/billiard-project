@@ -21,6 +21,7 @@ export class Camera {
   /**
    * @param {Vec2} position
    * @param {Vec2} size
+   * @param {number} scale
    */
   constructor(position, size, scale = 1) {
     this.position = position;

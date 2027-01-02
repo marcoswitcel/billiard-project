@@ -2,7 +2,7 @@ import { appDefaults } from './game-context.js';
 import { GameScene, MenuScene } from './game-scene.js';
 import { Params } from './params.js';
 import { theGUIGlobals } from './ui.js';
-import { between, drawRect } from './utils.js';
+import { between, drawRect, isFullScreen } from './utils.js';
 
 console.log('Olá mundo')
 
@@ -80,14 +80,14 @@ canvas.addEventListener('dblclick', event => {
 window.addEventListener('resize', () => {
   // @wip foi parcialmente adaptado para renderizar os elementos na nova resolução..
   // falta terminar de ajustar elementos de texto da UI e a própria UI (botões)
-  /* if (isFullScreen()) {
-    const proportion = 1.1;
+  if (isFullScreen()) {
+    const proportion = 1.4;
     canvas.width = appDefaults.width * proportion;
     canvas.height = appDefaults.height * proportion;
   } else {
     canvas.width = appDefaults.width;
     canvas.height = appDefaults.height;
-  } */
+  }
 });
 
 document.addEventListener('keydown', (event) => {

@@ -10,6 +10,7 @@ import { Scene07 } from './scenes/scene07.js';
 import { Scene08 } from './scenes/scene08.js';
 import { drawText, isFullScreen } from './utils.js';
 import { vec2 } from './vec2.js';
+import { appDefaults } from './game-context.js';
 
 console.log('Olá mundo')
 
@@ -33,8 +34,8 @@ const app = document.getElementById('app');
 if (!(select instanceof HTMLSelectElement)) throw new Error('HTMLSelectElement');
 if (!(app instanceof HTMLDivElement)) throw new Error('HTMLDivElement');
 
-canvas.width = 800;
-canvas.height = 600;
+canvas.width = appDefaults.width;
+canvas.height = appDefaults.height;
 
 app.append(canvas);
 
